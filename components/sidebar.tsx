@@ -11,7 +11,7 @@ const items = [
   { href: '/libraries', label: '도서관 조회' },
 ]
 
-export function Sidebar({ email }: { email: string }) {
+export function Sidebar({ username }: { username: string }) {
   return (
     <aside className="flex w-full flex-col justify-between rounded-[28px] bg-white p-5 shadow-panel lg:w-72">
       <div className="space-y-8">
@@ -37,7 +37,7 @@ export function Sidebar({ email }: { email: string }) {
       </div>
 
       <div className="space-y-3 border-t border-line pt-4">
-        <div className="text-sm text-stone-600">{email}</div>
+        <div className="text-sm text-stone-600">{username}</div>
         <LogoutButton />
       </div>
     </aside>

@@ -1,68 +1,39 @@
-'use client'
-
-import { Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { redirect } from 'next/navigation'
 import { BrandMark } from '@/components/brand-mark'
+import { getAdminUsername } from '@/lib/admin-auth'
 
-function LoginContent() {
-  const params = useSearchParams()
-  const supabase = createClient()
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin
-  const unauthorized = params.get('unauthorized')
-  const userId = params.get('user_id')
-
-  async function handleKakaoLogin() {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'kakao',
-      options: {
-        skipBrowserRedirect: true,
-        scopes: 'profile_nickname',
-        redirectTo: `${appUrl}/auth/callback`,
-      },
-    })
-
-    if (error || !data.url) return
-
-    const url = new URL(data.url)
-    url.searchParams.set('scope', 'profile_nickname')
-    window.location.href = url.toString()
-  }
+export default async function LoginPage({ searchParams }: {
+  searchParams: Promise<{ error?: string }>
+}) {
+  if (await getAdminUsername()) redirect('/')
+  const { error } = await searchParams
 
   return (
     <div className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-md rounded-[32px] bg-white p-8 shadow-panel">
         <div className="mb-8 flex items-center gap-4">
           <BrandMark />
-          <div>
-            <div className="text-xs uppercase tracking-[0.24em] text-stone-500">NearBook</div>
-            <h1 className="text-2xl font-semibold text-ink">관리자 로그인</h1>
-          </div>
+          <h1 className="text-2xl font-semibold text-ink">NearBook 관리자 로그인</h1>
         </div>
-        <p className="mb-8 text-sm leading-6 text-stone-600">
-          Supabase 세션으로 로그인한 뒤, 로컬에서는 인증 사용자 기준으로 접근하고 운영에서는 허용된 관리자 계정만 접근합니다.
-        </p>
-        {unauthorized === '1' && (
-          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            <div className="font-semibold">관리자 허용 목록에 없는 계정입니다.</div>
-            {userId && <div className="mt-2 break-all">Supabase User ID: {userId}</div>}
-          </div>
-        )}
-        <button
-          onClick={handleKakaoLogin}
-          className="w-full rounded-2xl bg-[#FEE500] px-5 py-4 text-base font-semibold text-[#2d2410]"
-        >
-          카카오로 로그인
-        </button>
+        <form action="/auth-api/login" method="post" className="space-y-4">
+          <label className="block space-y-2 text-sm font-medium text-ink">
+            <span>아이디</span>
+            <input name="username" autoComplete="username" maxLength={128} required
+              className="w-full rounded-2xl border border-line px-4 py-3 outline-none focus:border-forest" />
+          </label>
+          <label className="block space-y-2 text-sm font-medium text-ink">
+            <span>비밀번호</span>
+            <input name="password" type="password" autoComplete="current-password" maxLength={72} required
+              className="w-full rounded-2xl border border-line px-4 py-3 outline-none focus:border-forest" />
+          </label>
+          {error === 'credentials' && (
+            <p role="alert" className="text-sm text-red-700">아이디 또는 비밀번호를 확인해 주세요.</p>
+          )}
+          <button type="submit" className="w-full rounded-2xl bg-forest px-5 py-4 font-semibold text-white">
+            로그인
+          </button>
+        </form>
       </div>
     </div>
-  )
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense>
-      <LoginContent />
-    </Suspense>
   )
 }
