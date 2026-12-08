@@ -1,26 +1,15 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001'
 
 export function PublishToggle({ id, isPublished }: { id: number; isPublished: boolean }) {
   const router = useRouter()
-  const supabase = createClient()
 
   async function handleClick() {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
-
-    if (!session?.access_token) return
-
-    await fetch(`${API_BASE}/admin/notices/${id}/publish`, {
+    await fetch(`/api/admin/notices/${id}/publish`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify({ isPublished: !isPublished }),
     })

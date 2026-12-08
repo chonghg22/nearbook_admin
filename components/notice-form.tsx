@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 
 type NoticeValue = {
   title: string
@@ -11,8 +10,6 @@ type NoticeValue = {
   isPinned: boolean
   isPublished: boolean
 }
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001'
 
 export function NoticeForm({
   endpoint,
@@ -24,7 +21,6 @@ export function NoticeForm({
   initialValue: NoticeValue
 }) {
   const router = useRouter()
-  const supabase = createClient()
   const [value, setValue] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -34,27 +30,16 @@ export function NoticeForm({
     setLoading(true)
     setError(null)
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
-
-    if (!session?.access_token) {
-      setError('세션이 없습니다. 다시 로그인해 주세요.')
-      setLoading(false)
-      return
-    }
-
-    const response = await fetch(`${API_BASE}${endpoint}`, {
+    const response = await fetch(`/api${endpoint}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify(value),
     })
 
     if (!response.ok) {
-      setError('공지 저장에 실패했습니다.')
+      setError(response.status === 401 ? '세션이 만료되었습니다. 다시 로그인해 주세요.' : '공지 저장에 실패했습니다.')
       setLoading(false)
       return
     }
