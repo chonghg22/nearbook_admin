@@ -6,12 +6,14 @@ import { cookies } from 'next/headers'
 const sessionMaxAge = 8 * 60 * 60
 const loginWindowMs = 15 * 60 * 1000
 const maxAttempts = 5
+// Bounds guessing, bcrypt work and memory when failures come from many addresses.
+const maxTotalAttempts = 100
 const maxSessions = 32
 const signingKeyPattern = /^[a-f0-9]{64}$/
 const passwordHashPattern = /^\$2[aby]\$1[2-4]\$[./A-Za-z0-9]{53}$/
 
 const state = globalThis as typeof globalThis & {
-  nearbookAdminAuth?: { sessions: Map<string, number>; loginAttempts: { startedAt: number }[] }
+  nearbookAdminAuth?: { sessions: Map<string, number>; loginAttempts: { startedAt: number; client: string }[] }
 }
 state.nearbookAdminAuth ??= {
   sessions: new Map(),
@@ -44,21 +46,23 @@ function getCredentials() {
   return { username, passwordHash, signingKey }
 }
 
-export async function authenticateAdmin(username: string, password: string) {
+export async function authenticateAdmin(username: string, password: string, client: string) {
   const credentials = getCredentials()
   if (!credentials) return { status: 'unavailable' } as const
 
   const now = Date.now()
   while (loginAttempts.length && loginAttempts[0].startedAt <= now - loginWindowMs) loginAttempts.shift()
-  if (loginAttempts.length >= maxAttempts) {
+  const own = loginAttempts.filter((attempt) => attempt.client === client)
+  const oldest = own.length >= maxAttempts ? own[0] : loginAttempts.length >= maxTotalAttempts ? loginAttempts[0] : null
+  if (oldest) {
     return {
       status: 'limited',
-      retryAfter: Math.ceil((loginAttempts[0].startedAt + loginWindowMs - now) / 1000),
+      retryAfter: Math.ceil((oldest.startedAt + loginWindowMs - now) / 1000),
     } as const
   }
 
   // Reserve a slot before bcrypt so concurrent requests share the same limit.
-  const attempt = { startedAt: now }
+  const attempt = { startedAt: now, client }
   loginAttempts.push(attempt)
   if (Buffer.byteLength(password) > 72) return { status: 'invalid' } as const
   const valid = await compare(password, credentials.passwordHash)
