@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { confirmUnpublish, saveToAdminApi } from '@/lib/save'
+import { checkNotice, confirmUnpublish, saveToAdminApi } from '@/lib/save'
 
 type NoticeValue = {
   title: string
@@ -28,6 +28,11 @@ export function NoticeForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = checkNotice(value)
+    if (problem) {
+      setError(problem)
+      return
+    }
     if (initialValue.isPublished && !value.isPublished && !confirmUnpublish()) return
     setLoading(true)
     setError(null)

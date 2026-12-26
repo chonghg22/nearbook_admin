@@ -14,6 +14,8 @@ async function handle(request: Request, method: 'GET' | 'POST' | 'PATCH') {
   const body = method !== 'GET' && request.body ? await request.text() : undefined
   try {
     const response = await requestAdminApi(path, method, body)
+    // 여기까지 왔으면 로그인은 유효하다. 401은 서버끼리 쓰는 토큰이 맞지 않는다는 뜻이다.
+    if (response.status === 401) return Response.json({ error: 'admin_api_token' }, { status: 502, headers })
     const contentType = response.headers.get('content-type')
     return new Response(contentType?.includes('application/json') ? response.body : null, {
       status: response.status,

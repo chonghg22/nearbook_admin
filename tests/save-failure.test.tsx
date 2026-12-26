@@ -59,11 +59,56 @@ describe.each(Object.entries(actions))('%s', (_name, act) => {
     expect((await screen.findByRole('alert')).textContent).toContain('다시 로그인')
   })
 
+  it('does not ask to log in again when the server token is wrong', async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'admin_api_token' }, { status: 502 }))
+    act()
+    const text = (await screen.findByRole('alert')).textContent
+    expect(text).toContain('ADMIN_API_TOKEN')
+    expect(text).not.toContain('잠시 후')
+  })
+
   it('refreshes without a warning when saved', async () => {
     fetchMock.mockResolvedValue(Response.json({ data: {} }))
     act()
     await waitFor(() => expect(router.refresh).toHaveBeenCalled())
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('notice input', () => {
+  const save = (title: string, content: string) => {
+    render(<NoticeForm endpoint="/admin/notices" method="POST" initialValue={{ ...notice, title, content, isPublished: true }} />)
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  }
+
+  it.each([
+    ['가', '점검 내용입니다', '제목은 2자 이상'],
+    [' 가 ', '점검 내용입니다', '제목은 2자 이상'],
+    ['점검', '네글자다', '내용은 5자 이상'],
+    ['가'.repeat(257), '점검 내용입니다', '제목은 2자 이상 256자 이하'],
+    ['점검', '가'.repeat(20001), '내용은 5자 이상 20,000자 이하'],
+  ])('is checked before it is sent (%#)', async (title, content, message) => {
+    save(title, content)
+    expect((await screen.findByRole('alert')).textContent).toContain(message)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('accepts the shortest title and content', async () => {
+    fetchMock.mockResolvedValue(Response.json({ data: {} }))
+    save('점검', '다섯글자다')
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/notices'))
+  })
+
+  it.each([
+    [['title must be longer than or equal to 2 characters'], '제목은 2자 이상'],
+    [['content must be shorter than or equal to 20000 characters'], '내용은 5자 이상'],
+    [['category must be one of the following values: general'], '입력한 값'],
+  ])('says what to fix when the server refuses it (%#)', async (message, expected) => {
+    fetchMock.mockResolvedValue(Response.json({ statusCode: 400, message, error: 'Bad Request' }, { status: 400 }))
+    save('점검', '점검 내용입니다')
+    const text = (await screen.findByRole('alert')).textContent
+    expect(text).toContain(expected)
+    expect(text).not.toContain('잠시 후')
   })
 })
 

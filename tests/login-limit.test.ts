@@ -62,6 +62,13 @@ describe('login limit', () => {
     expect(await from('2001:db8:0:2::1')).toBe(303)
   })
 
+  it('limits one IPv6 /48 that keeps changing its /64, without blocking others', async () => {
+    for (let i = 1; i <= 5; i++) await fail(4, { 'cf-connecting-ip': `2001:db8:7:${i}::1` })
+    expect(await from('2001:db8:7:99::1', password)).toBe(429)
+    expect(await from('2001:db8:8:1::1', password)).toBe(303)
+    expect(await from('198.51.100.2', password)).toBe(303)
+  })
+
   it('shares one limit when Cloudflare gave no valid address, and ignores X-Forwarded-For', async () => {
     await fail(3, { 'x-forwarded-for': '198.51.100.1' })
     await fail(2, { 'cf-connecting-ip': 'made-up', 'x-forwarded-for': '198.51.100.2' })
