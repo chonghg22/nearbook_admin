@@ -17,7 +17,7 @@ export async function requestAdminApi(path: string, method: AdminMethod, body?: 
   if (url.origin !== origin.origin || !allowedPaths[method].test(url.pathname)) {
     return new Response(null, { status: 404 })
   }
-  if (!token || !/^[a-f0-9]{64}$/.test(token)) return new Response(null, { status: 503 })
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return Response.json({ error: 'admin_api_token' }, { status: 503 })
 
   return fetch(url, {
     method,

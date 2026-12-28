@@ -2,16 +2,20 @@ import 'server-only'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { compare } from 'bcryptjs'
 import { cookies } from 'next/headers'
+import type { LoginClient } from '@/lib/login-client'
 
 const sessionMaxAge = 8 * 60 * 60
 const loginWindowMs = 15 * 60 * 1000
 const maxAttempts = 5
+const maxNetworkAttempts = 20
+// Bounds guessing, bcrypt work and memory when failures come from many addresses.
+const maxTotalAttempts = 100
 const maxSessions = 32
 const signingKeyPattern = /^[a-f0-9]{64}$/
 const passwordHashPattern = /^\$2[aby]\$1[2-4]\$[./A-Za-z0-9]{53}$/
 
 const state = globalThis as typeof globalThis & {
-  nearbookAdminAuth?: { sessions: Map<string, number>; loginAttempts: { startedAt: number }[] }
+  nearbookAdminAuth?: { sessions: Map<string, number>; loginAttempts: { startedAt: number; client: LoginClient }[] }
 }
 state.nearbookAdminAuth ??= {
   sessions: new Map(),
@@ -44,21 +48,26 @@ function getCredentials() {
   return { username, passwordHash, signingKey }
 }
 
-export async function authenticateAdmin(username: string, password: string) {
+export async function authenticateAdmin(username: string, password: string, client: LoginClient) {
   const credentials = getCredentials()
   if (!credentials) return { status: 'unavailable' } as const
 
   const now = Date.now()
   while (loginAttempts.length && loginAttempts[0].startedAt <= now - loginWindowMs) loginAttempts.shift()
-  if (loginAttempts.length >= maxAttempts) {
+  const oldest = [
+    { attempts: loginAttempts.filter((attempt) => attempt.client.id === client.id), max: maxAttempts },
+    { attempts: loginAttempts.filter((attempt) => client.network && attempt.client.network === client.network), max: maxNetworkAttempts },
+    { attempts: loginAttempts, max: maxTotalAttempts },
+  ].find(({ attempts, max }) => attempts.length >= max)?.attempts[0]
+  if (oldest) {
     return {
       status: 'limited',
-      retryAfter: Math.ceil((loginAttempts[0].startedAt + loginWindowMs - now) / 1000),
+      retryAfter: Math.ceil((oldest.startedAt + loginWindowMs - now) / 1000),
     } as const
   }
 
   // Reserve a slot before bcrypt so concurrent requests share the same limit.
-  const attempt = { startedAt: now }
+  const attempt = { startedAt: now, client }
   loginAttempts.push(attempt)
   if (Buffer.byteLength(password) > 72) return { status: 'invalid' } as const
   const valid = await compare(password, credentials.passwordHash)

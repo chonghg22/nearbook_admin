@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { authenticateAdmin, getAdminOrigin, sessionCookieName, sessionCookieOptions } from '@/lib/admin-auth'
+import { loginClient } from '@/lib/login-client'
 
 const maxFormBytes = 2048
 const noStore = { 'Cache-Control': 'no-store' }
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   const form = await readLoginForm(request)
   if (!form) return new NextResponse(null, { status: 400, headers: noStore })
 
-  const result = await authenticateAdmin(form.get('username') ?? '', form.get('password') ?? '')
+  const result = await authenticateAdmin(form.get('username') ?? '', form.get('password') ?? '', loginClient(request))
   if (result.status === 'unavailable') return new NextResponse(null, { status: 503, headers: noStore })
   if (result.status === 'limited') {
     return new NextResponse('로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.', {

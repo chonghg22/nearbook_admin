@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { checkNotice, confirmUnpublish, saveToAdminApi } from '@/lib/save'
 
 type NoticeValue = {
   title: string
@@ -27,19 +28,18 @@ export function NoticeForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const problem = checkNotice(value)
+    if (problem) {
+      setError(problem)
+      return
+    }
+    if (initialValue.isPublished && !value.isPublished && !confirmUnpublish()) return
     setLoading(true)
     setError(null)
 
-    const response = await fetch(`/api${endpoint}`, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(value),
-    })
-
-    if (!response.ok) {
-      setError(response.status === 401 ? '세션이 만료되었습니다. 다시 로그인해 주세요.' : '공지 저장에 실패했습니다.')
+    const failure = await saveToAdminApi(endpoint, method, value)
+    if (failure) {
+      setError(failure)
       setLoading(false)
       return
     }
@@ -105,7 +105,7 @@ export function NoticeForm({
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       <button
         type="submit"
