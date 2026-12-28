@@ -34,7 +34,7 @@ export function FeedbackStatusForm({ id, status }: { id: number; status: string 
           </option>
         ))}
       </select>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-700 max-lg:min-w-40 max-lg:max-w-56 max-lg:break-keep">{error}</p>}
     </div>
   )
 }

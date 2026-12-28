@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { fetchAdminServer } from '@/lib/admin-api'
 import { PublishToggle } from '@/components/publish-toggle'
+import { formatDateTime } from '@/lib/format'
 
 type NoticeListResponse = {
   data: Array<{
@@ -29,8 +30,8 @@ export default async function NoticesPage() {
         </Link>
       </div>
 
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-panel">
-        <table className="min-w-full text-sm">
+      <div className="overflow-x-auto rounded-[28px] bg-white shadow-panel">
+        <table className="min-w-full text-sm max-lg:min-w-[max(100%,44rem)] max-lg:break-keep">
           <thead className="bg-stone-50 text-left text-stone-500">
             <tr>
               <th className="px-5 py-4">제목</th>
@@ -51,7 +52,7 @@ export default async function NoticesPage() {
                 <td className="px-5 py-4 text-stone-600">{notice.category}</td>
                 <td className="px-5 py-4 text-stone-600">{notice.isPinned ? 'Y' : 'N'}</td>
                 <td className="px-5 py-4"><PublishToggle id={notice.id} isPublished={notice.isPublished} /></td>
-                <td className="px-5 py-4 text-stone-600">{new Date(notice.updatedAt).toLocaleString('ko-KR')}</td>
+                <td className="px-5 py-4 text-stone-600">{formatDateTime(notice.updatedAt)}</td>
               </tr>
             ))}
           </tbody>

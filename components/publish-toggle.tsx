@@ -30,7 +30,7 @@ export function PublishToggle({ id, isPublished }: { id: number; isPublished: bo
       >
         {isPublished ? '게시 중' : '비게시'}
       </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-700 max-lg:min-w-40 max-lg:max-w-56 max-lg:break-keep">{error}</p>}
     </div>
   )
 }

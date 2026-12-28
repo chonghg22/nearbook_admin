@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { fetchAdminServer } from '@/lib/admin-api'
+import { formatDateTime } from '@/lib/format'
 
 type LibraryListResponse = {
   data: Array<{
@@ -22,8 +23,8 @@ export default async function LibrariesPage() {
         <p className="mt-2 text-sm text-stone-500">읽기 전용으로 도서관 데이터와 사용자 카드 연결 규모를 확인합니다.</p>
       </div>
 
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-panel">
-        <table className="min-w-full text-sm">
+      <div className="overflow-x-auto rounded-[28px] bg-white shadow-panel">
+        <table className="min-w-full text-sm max-lg:min-w-[max(100%,44rem)] max-lg:break-keep">
           <thead className="bg-stone-50 text-left text-stone-500">
             <tr>
               <th className="px-5 py-4">도서관명</th>
@@ -42,7 +43,7 @@ export default async function LibrariesPage() {
                 </td>
                 <td className="px-5 py-4 text-stone-600">{library.region}</td>
                 <td className="px-5 py-4 text-stone-600">{library.address}</td>
-                <td className="px-5 py-4 text-stone-600">{new Date(library.updatedAt).toLocaleString('ko-KR')}</td>
+                <td className="px-5 py-4 text-stone-600">{formatDateTime(library.updatedAt)}</td>
               </tr>
             ))}
           </tbody>

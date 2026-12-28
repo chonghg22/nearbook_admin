@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { fetchAdminServer } from '@/lib/admin-api'
 import { FeedbackStatusForm } from '@/components/feedback-status-form'
+import { formatDateTime } from '@/lib/format'
 
 type FeedbackListResponse = {
   data: Array<{
@@ -23,8 +24,8 @@ export default async function FeedbackPage() {
         <p className="mt-2 text-sm text-stone-500">사용자 피드백을 검토하고 상태를 운영 단계에 맞게 갱신합니다.</p>
       </div>
 
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-panel">
-        <table className="min-w-full text-sm">
+      <div className="overflow-x-auto rounded-[28px] bg-white shadow-panel">
+        <table className="min-w-full text-sm max-lg:min-w-[max(100%,44rem)] max-lg:break-keep">
           <thead className="bg-stone-50 text-left text-stone-500">
             <tr>
               <th className="px-5 py-4">제목</th>
@@ -45,7 +46,7 @@ export default async function FeedbackPage() {
                 <td className="px-5 py-4 text-stone-600">{item.category}</td>
                 <td className="px-5 py-4 text-stone-600">{item.contactEmail ?? '-'}</td>
                 <td className="px-5 py-4"><FeedbackStatusForm id={item.id} status={item.status} /></td>
-                <td className="px-5 py-4 text-stone-600">{new Date(item.createdAt).toLocaleString('ko-KR')}</td>
+                <td className="px-5 py-4 text-stone-600">{formatDateTime(item.createdAt)}</td>
               </tr>
             ))}
           </tbody>
