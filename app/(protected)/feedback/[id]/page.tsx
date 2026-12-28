@@ -1,5 +1,6 @@
 import { FeedbackStatusForm } from '@/components/feedback-status-form'
 import { fetchAdminServer } from '@/lib/admin-api'
+import { formatDateTime } from '@/lib/format'
 
 type FeedbackDetailResponse = {
   data: {
@@ -28,7 +29,7 @@ export default async function FeedbackDetailPage({ params }: { params: Promise<{
           <div>
             <div className="text-xs uppercase tracking-[0.24em] text-stone-500">{item.category}</div>
             <h1 className="mt-2 text-3xl font-semibold text-ink">{item.title}</h1>
-            <div className="mt-3 text-sm text-stone-500">{new Date(item.createdAt).toLocaleString('ko-KR')}</div>
+            <div className="mt-3 text-sm text-stone-500">{formatDateTime(item.createdAt)}</div>
           </div>
           <FeedbackStatusForm id={item.id} status={item.status} />
         </div>

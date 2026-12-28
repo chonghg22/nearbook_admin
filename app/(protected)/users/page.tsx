@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { fetchAdminServer } from '@/lib/admin-api'
+import { formatDateTime } from '@/lib/format'
 
 type UserListResponse = {
   data: Array<{
@@ -22,8 +23,8 @@ export default async function UsersPage() {
         <p className="mt-2 text-sm text-stone-500">읽기 전용으로 사용자 요약과 가입 흐름을 확인합니다.</p>
       </div>
 
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-panel">
-        <table className="min-w-full text-sm">
+      <div className="overflow-x-auto rounded-[28px] bg-white shadow-panel">
+        <table className="min-w-full text-sm max-lg:min-w-[max(100%,44rem)] max-lg:break-keep">
           <thead className="bg-stone-50 text-left text-stone-500">
             <tr>
               <th className="px-5 py-4">이메일</th>
@@ -44,7 +45,7 @@ export default async function UsersPage() {
                 <td className="px-5 py-4 text-stone-600">{user.nickname ?? '-'}</td>
                 <td className="px-5 py-4 text-stone-600">{user.region ?? '-'}</td>
                 <td className="px-5 py-4 text-stone-600">{user.plan}</td>
-                <td className="px-5 py-4 text-stone-600">{new Date(user.createdAt).toLocaleString('ko-KR')}</td>
+                <td className="px-5 py-4 text-stone-600">{formatDateTime(user.createdAt)}</td>
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,6 @@
 import { fetchAdminServer } from '@/lib/admin-api'
 import { RunOperationButton } from '@/components/run-operation-button'
+import { formatRate } from '@/lib/format'
 
 type HealthResponse = {
   data: {
@@ -37,8 +38,8 @@ export default async function OperationsPage() {
         <div className="rounded-[28px] bg-white p-6 shadow-panel">Bounce: {health.bouncedStatus}</div>
         <div className="rounded-[28px] bg-white p-6 shadow-panel">Complaint: {health.complainedStatus}</div>
         <div className="rounded-[28px] bg-white p-6 shadow-panel">Soft failing: {health.softFailingStatus}</div>
-        <div className="rounded-[28px] bg-white p-6 shadow-panel">7일 전달률: {health.last7DaysDeliveryRate.toFixed(1)}%</div>
-        <div className="rounded-[28px] bg-white p-6 shadow-panel">7일 complaint율: {health.last7DaysComplaintRate.toFixed(1)}%</div>
+        <div className="rounded-[28px] bg-white p-6 shadow-panel">7일 전달률: {formatRate(health.last7DaysDeliveryRate)}</div>
+        <div className="rounded-[28px] bg-white p-6 shadow-panel">7일 complaint율: {formatRate(health.last7DaysComplaintRate)}</div>
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { fetchAdminServer } from '@/lib/admin-api'
+import { formatDateTime, formatRate } from '@/lib/format'
 
 type DashboardResponse = {
   data: {
@@ -69,7 +70,7 @@ export default async function DashboardPage() {
                   <div>
                     <div className="text-sm font-semibold text-ink">{item.title}</div>
                     <div className="mt-1 text-xs text-stone-500">
-                      {item.category} · {new Date(item.createdAt).toLocaleString('ko-KR')}
+                      {item.category} · {formatDateTime(item.createdAt)}
                     </div>
                   </div>
                   <span className="rounded-full bg-moss/60 px-3 py-1 text-xs font-semibold text-forest">
@@ -102,7 +103,7 @@ export default async function DashboardPage() {
             <div className="rounded-2xl border border-line p-4 text-sm">Complained: {notifications.complainedStatus}</div>
             <div className="rounded-2xl border border-line p-4 text-sm">Soft failing: {notifications.softFailingStatus}</div>
             <div className="rounded-2xl border border-line p-4 text-sm">
-              7일 전달률: {notifications.last7DaysDeliveryRate.toFixed(1)}%
+              7일 전달률: {formatRate(notifications.last7DaysDeliveryRate)}
             </div>
           </div>
         </div>
